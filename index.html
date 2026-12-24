@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Agent Probe Detector (demo)</title>
+<style>
+:root{--bg:#0d0d0f;--card:#17171b;--gold:#d4af37;--text:#e8e6e1;--dim:#9b978d;--line:#34302a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:24px 16px}
+h1{color:var(--gold);margin:0 0 4px}
+p{color:var(--dim);margin:4px 0 14px}
+.tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:1px 8px;font-size:12px}
+textarea{width:100%;height:220px;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:10px;font:12px/1.45 ui-monospace,monospace;white-space:pre}
+button{background:var(--gold);color:#111;border:1px solid var(--gold);border-radius:6px;padding:8px 18px;font-weight:600;cursor:pointer;margin:8px 8px 0 0}
+button.alt{background:transparent;color:var(--gold)}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:6px;padding:12px 14px;margin-top:12px;overflow-wrap:anywhere}
+.card.likely-agent-probe{border-left-color:#ff6b57}.card.suspicious{border-left-color:var(--gold)}.card.clean{border-left-color:#5fbf7f}
+.card h2{font-size:17px;margin:0 0 6px}
+.verdict{text-transform:uppercase;font-size:13px;margin-left:10px}
+.likely-agent-probe .verdict{color:#ff6b57}.suspicious .verdict{color:var(--gold)}.clean .verdict{color:#5fbf7f}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 10px;margin:0 6px 6px 0;font-size:13px}
+.ex{color:var(--dim);font-size:13px}.warn{color:#ff6b57;font-size:13px;font-weight:600}
+#summary{color:var(--gold);margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Agent Probe Detector</h1>
+<p>Spot agent-style probing in your own access logs. Analysis happens in this page; nothing is sent anywhere.</p>
+<span class="tag" id="label">DEMO DATA: synthetic, TEST-NET IPs and example.com</span>
+<p></p>
+<textarea id="log" spellcheck="false" aria-label="Access log lines"># SYNTHETIC DEMO DATA - TEST-NET IPs and example.com only. Not real traffic.
+{"time": "2026-01-15T10:00:00Z", "ip": "203.0.113.10", "host": "www.example.com", "path": "/", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:02Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/.env", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:04Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/.git/config", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:06Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/static/app.js.map", "status": 200, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:08Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/debug", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:10Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/backup", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:12Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/old", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:14Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/test", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:16Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/v0", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:18Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/swagger", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:20Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/graphiql", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:22Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/.env.local", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:24Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/internal", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:26Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/admin", "status": 403, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:28Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/admin", "status": 403, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:30Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=1", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:32Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=2", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:34Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=3", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:36Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=4", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:38Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=5", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:40Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=6", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:42Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:44Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:46Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:48Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:50Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:52Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:54Z", "ip": "203.0.113.66", "host": "pr-42.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:56Z", "ip": "203.0.113.66", "host": "pr-43.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:58Z", "ip": "203.0.113.66", "host": "pr-44.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:01:00Z", "ip": "203.0.113.66", "host": "pr-45.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:01:02Z", "ip": "203.0.113.66", "host": "pr-46.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:01:04Z", "ip": "203.0.113.10", "host": "www.example.com", "path": "/pricing", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}</textarea>
+<button id="go">Analyze</button><button class="alt" id="clean">Load clean sample</button><button class="alt" id="attack">Load attack sample</button>
+<div id="summary" aria-live="polite"></div>
+<div id="results"></div>
+</main>
+<script type="text/plain" id="clean-sample"># SYNTHETIC DEMO DATA - TEST-NET IPs and example.com only. Not real traffic.
+203.0.113.20 - - [15/Jan/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:07 +0000] "GET /static/app.js HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:14 +0000] "GET /static/app.js.map HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:21 +0000] "GET /blog?page=1 HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:28 +0000] "GET /blog?page=2 HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:35 +0000] "GET /favicon.ico HTTP/1.1" 404 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.21 - - [15/Jan/2026:10:00:42 +0000] "GET /pricing HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.21 - - [15/Jan/2026:10:00:49 +0000] "GET /docs/getting-started HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.22 - - [15/Jan/2026:10:00:56 +0000] "GET /admin HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.22 - - [15/Jan/2026:10:01:03 +0000] "GET /api/invoice?invoice=1042 HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.21 - - [15/Jan/2026:10:01:10 +0000] "GET /contact HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"</script>
+<script id="core">
+"use strict";
+const CLF = /^(\S+) \S+ .*?\[([^\]]+)\] "((?:[^"\\]|\\.)*)" (\d{3}) \S+(?: "(?:[^"\\]|\\.)*" "((?:[^"\\]|\\.)*)")?/;
+const SECRET = /\/\.env(\.|\/|$)|\/\.(git|aws|ssh|svn|hg)(\/|$)|\/\.htpasswd|\/wp-config\.php|\/id_rsa|\.(sql|bak|pem)$/i;
+const SOURCEMAP = /\.map$/i;
+const ADMIN = /\/(admin|wp-admin|debug|_debug|__debug__|actuator|phpinfo|server-status|_profiler|console|phpmyadmin)(\/|\.php|$)/i;
+const PREVIEW = /(^|[.-])(staging|stage|preview|dev|pr-?\d+)([.-]|$)/i;
+const STATIC = /\.(js|css|png|jpe?g|gif|svg|webp|ico|woff2?|map|mp4|ts|m4s)$/i;
+const BENIGN = new Set("page p offset limit start v ver t ts _ w h width height size q year month".split(" "));
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+
+function parseTime(v) {
+  if (typeof v === "number") return v > 1e11 ? v / 1000 : v;
+  if (typeof v !== "string") return null;
+  let m = v.match(/^(\d\d)\/(\w{3})\/(\d{4}):(\d\d):(\d\d):(\d\d) ([+-])(\d\d)(\d\d)$/);
+  if (m) {
+    const month = MONTHS.indexOf(m[2]);
+    if (month < 0) return null;
+    const offset = (m[7] === "+" ? 1 : -1) * (m[8] * 3600 + m[9] * 60);
+    return Date.UTC(+m[3], month, +m[1], +m[4], +m[5], +m[6]) / 1000 - offset;
+  }
+  let iso = v.replace(" ", "T");
+  if (!/^\d{4}-\d\d-\d\d/.test(iso)) return null;
+  if (iso.includes("T") && !/(Z|[+-]\d\d:?\d\d)$/i.test(iso)) iso += "Z";
+  const ms = Date.parse(iso);
+  return Number.isNaN(ms) ? null : ms / 1000;
+}
+
+function decode(s) {
+  return s.replace(/(%[0-9a-f]{2})+/gi, run => { try { return decodeURIComponent(run); } catch (e) { return run; } });
+}
+
+function parseLine(line) {
+  let ip, url, status, ua, host = null, when;
+  if (line.startsWith("{")) {
+    let d;
+    try { d = JSON.parse(line); } catch (e) { return null; }
+    const pick = (...keys) => { for (const k of keys) if (d[k] != null && d[k] !== "") return d[k]; return null; };
+    ip = pick("ip", "client_ip", "remote_addr");
+    url = pick("path", "url", "request_uri");
+    status = pick("status", "status_code");
+    ua = pick("user_agent", "ua");
+    host = pick("host", "hostname");
+    when = pick("time", "timestamp", "ts");
+  } else {
+    const m = line.match(CLF);
+    if (!m) return null;
+    ip = m[1]; when = m[2]; status = m[4]; ua = m[5];
+    url = m[3].trim().split(/\s+/)[1];
+  }
+  status = Number.parseInt(status, 10);
+  if (ip == null || url == null || Number.isNaN(status)) return null;
+  url = String(url);
+  let path, query;
+  if (/^https?:\/\//i.test(url)) {
+    try { const u = new URL(url); host = host || u.hostname; path = u.pathname; query = u.search.slice(1); }
+    catch (e) { return null; }
+  } else {
+    const cut = url.indexOf("?");
+    path = cut < 0 ? url : url.slice(0, cut);
+    query = cut < 0 ? "" : url.slice(cut + 1);
+  }
+  return {ip: String(ip), path: decode(path), query, status, ua: String(ua || ""),
+          host: String(host || "").toLowerCase().split(":")[0], time: parseTime(when)};
+}
+
+function maxInWindow(times, seconds) {
+  let best = 0, left = 0;
+  times.forEach((t, right) => {
+    while (t - times[left] > seconds) left++;
+    best = Math.max(best, right - left + 1);
+  });
+  return best;
+}
+
+function longestRun(numbers) {
+  let best = 0, run = 0, prev = null;
+  for (const n of [...numbers].sort((a, b) => a - b)) {
+    run = prev !== null && n - prev <= 2 ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = n;
+  }
+  return best;
+}
+
+function enumKeys(e) {
+  const out = [], num = /^([A-Za-z_]+[-_]|)([0-9]{1,15})$/;
+  if (!STATIC.test(e.path)) {
+    const segs = e.path.split("/");
+    segs.forEach((seg, i) => {
+      const m = seg.match(num);
+      if (m) out.push([[...segs.slice(0, i), m[1] + "{n}", ...segs.slice(i + 1)].join("/"), Number(m[2])]);
+    });
+    for (const [key, val] of new URLSearchParams(e.query)) {
+      const m = val.match(num);
+      if (m && !BENIGN.has(key.toLowerCase())) out.push([`${e.path}?${key}=${m[1]}{n}`, Number(m[2])]);
+    }
+  }
+  const h = e.host.match(/^(pr|preview|deploy)-?([0-9]{1,15})\.(.+)/);
+  if (h) out.push([`host ${h[1]}-{n}.${h[3]}`, Number(h[2])]);
+  return out;
+}
+
+function analyzeIp(ip, events) {
+  const secrets = new Set(), maps = new Set(), hit = new Set(), miss = new Set(), exposed = new Set();
+  const t404 = [], t429 = [], numbers = new Map(), blocked = new Map(), switches = [];
+  let previews = 0;
+  for (const e of events) {
+    const {path, status, t} = e;
+    if (SECRET.test(path)) { secrets.add(path); if (status >= 200 && status < 300) exposed.add(path); }
+    else if (SOURCEMAP.test(path)) maps.add(path);
+    else if (ADMIN.test(path)) (status < 400 ? hit : miss).add(path);
+    if (status === 404) t404.push(t);
+    if (status === 429) t429.push(t);
+    if (PREVIEW.test(e.host)) previews++;
+    for (const [template, n] of enumKeys(e)) {
+      if (!numbers.has(template)) numbers.set(template, new Set());
+      numbers.get(template).add(n);
+    }
+    const key = JSON.stringify([e.host, path]);
+    const b = blocked.get(key);
+    if (b && e.ua !== b.ua && t - b.t <= 300) { switches.push(path); blocked.delete(key); }
+    if (status === 403) blocked.set(key, {t, ua: e.ua});
+  }
+  hit.forEach(p => miss.delete(p));
+  const enums = [...numbers].filter(([, v]) => longestRun(v) >= 5)
+    .map(([k, v]) => [k, v.size]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  const burst = maxInWindow(t404, 60), storm = maxInWindow(t429, 120);
+  const points = {
+    sensitive_paths: Math.min(45, 15 * secrets.size),
+    source_maps: Math.min(10, 5 * maps.size),
+    debug_admin: Math.min(30, 10 * miss.size + 3 * hit.size),
+    "404_burst": burst >= 8 ? 20 : 0,
+    id_enumeration: enums.length ? 25 : 0,
+    ua_switch_after_403: switches.length ? 25 : 0,
+    "429_persistence": storm >= 5 ? 20 : 0,
+  };
+  points.preview_hosts = previews && Object.values(points).some(Boolean) ? 5 : 0;
+  const score = Math.min(100, Object.values(points).reduce((a, b) => a + b, 0));
+  const behaviours = [points.sensitive_paths || points.source_maps || points.debug_admin,
+    points["404_burst"], enums.length, switches.length, points["429_persistence"]].filter(Boolean).length;
+  const verdict = score >= 60 && behaviours >= 2 ? "likely-agent-probe" : score >= 25 ? "suspicious" : "clean";
+  return {
+    ip, score, verdict, requests: events.length,
+    evidence: {
+      sensitive_paths: secrets.size, source_maps: maps.size, debug_admin: new Set([...miss, ...hit]).size,
+      status_404: t404.length, max_404_per_60s: burst, id_enumeration_patterns: enums.length,
+      ua_switch_after_403: switches.length, status_429: t429.length, max_429_per_120s: storm,
+      preview_host_hits: previews,
+    },
+    points: Object.fromEntries(Object.entries(points).filter(([, v]) => v)),
+    examples: {
+      sensitive_paths: [...new Set([...secrets, ...maps, ...miss, ...hit])].sort().slice(0, 5),
+      enumeration: enums.slice(0, 3).map(([k, v]) => `${k} (${v} values)`),
+      ua_switch: switches.slice(0, 3),
+    },
+    served_2xx: [...exposed].sort(),
+  };
+}
+
+function analyze(text) {
+  const events = [];
+  let skipped = 0;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const e = parseLine(line);
+    if (e) events.push(e); else skipped++;
+  }
+  const timed = events.every(e => e.time !== null);
+  events.forEach((e, i) => { e.t = timed ? e.time : i; });
+  events.sort((a, b) => a.t - b.t);
+  const byIp = new Map();
+  for (const e of events) {
+    if (!byIp.has(e.ip)) byIp.set(e.ip, []);
+    byIp.get(e.ip).push(e);
+  }
+  const results = [...byIp].map(([ip, ev]) => analyzeIp(ip, ev))
+    .sort((a, b) => b.score - a.score || (a.ip < b.ip ? -1 : 1));
+  return {parsed: events.length, skipped, timestamps_used: timed, results};
+}
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const attackSample = $("log").defaultValue;
+
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  el.textContent = text;          // log content is untrusted: never use innerHTML
+  if (cls) el.className = cls;
+  parent.appendChild(el);
+  return el;
+}
+
+function run() {
+  const report = analyze($("log").value), box = $("results");
+  box.textContent = "";
+  const likely = report.results.filter(r => r.verdict === "likely-agent-probe").length;
+  $("summary").textContent = report.parsed
+    ? `${report.parsed} requests, ${report.skipped} lines skipped, ${report.results.length} IPs, ${likely} likely probe(s)` +
+      (report.timestamps_used ? "" : ". Timestamps missing: line order used as seconds.")
+    : "No supported log lines found. This is not a clean result.";
+  for (const r of report.results) {
+    const card = add(box, "section", "", "card " + r.verdict);
+    const head = add(card, "h2", `${r.ip}: score ${r.score}/100`);
+    add(head, "span", r.verdict, "verdict");
+    for (const [k, v] of Object.entries(r.evidence)) if (v) add(card, "span", `${k.replace(/_/g, " ")}: ${v}`, "chip");
+    for (const [k, v] of Object.entries(r.examples)) if (v.length) add(card, "div", `${k.replace(/_/g, " ")}: ${v.join(", ")}`, "ex");
+    if (r.served_2xx.length) add(card, "div", "Check now, sensitive path returned 2xx: " + r.served_2xx.join(", "), "warn");
+  }
+}
+
+function load(text) { $("log").value = text; run(); }
+$("go").onclick = () => { $("label").hidden = ![attackSample, $("clean-sample").textContent].some(s => s.trim() === $("log").value.trim()); run(); };
+$("clean").onclick = () => { $("label").hidden = false; load($("clean-sample").textContent); };
+$("attack").onclick = () => { $("label").hidden = false; load(attackSample); };
+if (location.hash === "#attack") run();
+if (location.hash === "#clean") $("clean").onclick();
+</script>
+</body>
+</html>
