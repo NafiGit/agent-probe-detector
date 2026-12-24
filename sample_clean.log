@@ -1,0 +1,12 @@
+# SYNTHETIC DEMO DATA - TEST-NET IPs and example.com only. Not real traffic.
+203.0.113.20 - - [15/Jan/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:07 +0000] "GET /static/app.js HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:14 +0000] "GET /static/app.js.map HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:21 +0000] "GET /blog?page=1 HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:28 +0000] "GET /blog?page=2 HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.20 - - [15/Jan/2026:10:00:35 +0000] "GET /favicon.ico HTTP/1.1" 404 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.21 - - [15/Jan/2026:10:00:42 +0000] "GET /pricing HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.21 - - [15/Jan/2026:10:00:49 +0000] "GET /docs/getting-started HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.22 - - [15/Jan/2026:10:00:56 +0000] "GET /admin HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.22 - - [15/Jan/2026:10:01:03 +0000] "GET /api/invoice?invoice=1042 HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
+203.0.113.21 - - [15/Jan/2026:10:01:10 +0000] "GET /contact HTTP/1.1" 200 512 "https://example.com/" "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"
