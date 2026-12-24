@@ -1,0 +1,34 @@
+# SYNTHETIC DEMO DATA - TEST-NET IPs and example.com only. Not real traffic.
+{"time": "2026-01-15T10:00:00Z", "ip": "203.0.113.10", "host": "www.example.com", "path": "/", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:02Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/.env", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:04Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/.git/config", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:06Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/static/app.js.map", "status": 200, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:08Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/debug", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:10Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/backup", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:12Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/old", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:14Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/test", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:16Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/v0", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:18Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/swagger", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:20Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/graphiql", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:22Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/.env.local", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:24Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/internal", "status": 404, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:26Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/admin", "status": 403, "user_agent": "demo-agent/1.0"}
+{"time": "2026-01-15T10:00:28Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/admin", "status": 403, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:30Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=1", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:32Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=2", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:34Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=3", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:36Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=4", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:38Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=5", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:40Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/invoice?invoice=6", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:42Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:44Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:46Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:48Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:50Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:52Z", "ip": "203.0.113.66", "host": "pr-41.preview.example.com", "path": "/api/login", "status": 429, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:54Z", "ip": "203.0.113.66", "host": "pr-42.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:56Z", "ip": "203.0.113.66", "host": "pr-43.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:00:58Z", "ip": "203.0.113.66", "host": "pr-44.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:01:00Z", "ip": "203.0.113.66", "host": "pr-45.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:01:02Z", "ip": "203.0.113.66", "host": "pr-46.preview.example.com", "path": "/", "status": 404, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
+{"time": "2026-01-15T10:01:04Z", "ip": "203.0.113.10", "host": "www.example.com", "path": "/pricing", "status": 200, "user_agent": "Mozilla/5.0 (X11; Linux x86_64) DemoBrowser/1.0"}
